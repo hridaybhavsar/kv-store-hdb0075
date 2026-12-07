@@ -15,4 +15,4 @@ jobs:
           python-version: "3.12"
       - run: pip install pytest ruff
       - run: ruff check .
-      - run: pytest -v
+      - run: PYTHONPATH=. pytest -v
