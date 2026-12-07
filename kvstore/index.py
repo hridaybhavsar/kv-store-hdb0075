@@ -107,14 +107,16 @@ class KVIndex:
         return remaining if remaining >= 0 else -2
 
     def range_keys(self, start: str, end: str) -> list[str]:
-        """Return sorted active keys where start <= key <= end."""
+        """Return sorted active keys matching start (and end when non-empty)."""
         now = time.time()
         matched: list[str] = []
+        open_end = end == ""
         for entry in list(self._entries):
             if self._purge_if_expired(entry, now):
                 continue
             key_str = str(entry[0])
-            if start <= key_str <= end:
+            in_range = key_str >= start if open_end else (start <= key_str <= end)
+            if in_range:
                 matched.append(key_str)
         matched.sort()
         return matched
