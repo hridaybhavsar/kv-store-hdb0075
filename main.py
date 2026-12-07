@@ -1,6 +1,7 @@
 """CLI entrypoint for the persistent key-value store."""
 
 import sys
+
 from kvstore.engine import KVEngine
 from kvstore.index import KVIndex
 from kvstore.storage import DEFAULT_DB_PATH, load_log

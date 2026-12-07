@@ -195,8 +195,7 @@ class KVIndex:
             return []
         s = n + start if start < 0 else start
         e = n + stop if stop < 0 else stop
-        if s < 0:
-            s = 0
+        s = max(s, 0)
         if e >= n:
             e = n - 1
         if s > e or s >= n:
