@@ -99,3 +99,17 @@ def test_hashes_lists_counters_and_flushdb(tmp_path: Path) -> None:
 
     assert eng.execute("FLUSHDB")[0] == "OK"
     assert eng.execute("GET counter")[0] == ""
+
+
+def test_collection_commands_replace_existing_key_type(tmp_path: Path) -> None:
+    eng = KVEngine(KVIndex(), tmp_path / "data.db")
+
+    eng.execute("SET profile plain")
+    eng.execute("HSET profile role student")
+    assert eng.execute("HGET profile role")[0] == "student"
+    assert eng.execute("GET profile")[0] == ""
+
+    eng.execute("SET items plain")
+    eng.execute("RPUSH items first")
+    assert eng.execute("LRANGE items 0 -1")[0] == "first"
+    assert eng.execute("GET items")[0] == ""

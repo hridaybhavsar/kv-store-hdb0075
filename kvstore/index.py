@@ -124,9 +124,14 @@ class KVIndex:
     def hset(self, hash_name: str, field: str, value: str) -> None:
         """Set field=value inside a hash stored as a list of [field, value] pairs."""
         entry = self._find_entry(hash_name, purge_expired=True)
-        if entry is None or entry[1] != "hash":
+        if entry is None:
             pairs: list[list[str]] = [[field, value]]
             self._entries.append([hash_name, "hash", pairs, None])
+            return
+        if entry[1] != "hash":
+            entry[1] = "hash"
+            entry[2] = [[field, value]]
+            entry[3] = None
             return
         pairs = entry[2]  # type: ignore[assignment]
         for pair in pairs:
@@ -161,9 +166,14 @@ class KVIndex:
     def push_list(self, key: str, value: str, prepend: bool) -> int:
         """LPUSH (prepend=True) or RPUSH (prepend=False) onto a list key."""
         entry = self._find_entry(key, purge_expired=True)
-        if entry is None or entry[1] != "list":
+        if entry is None:
             items: list[str] = [value]
             self._entries.append([key, "list", items, None])
+            return 1
+        if entry[1] != "list":
+            entry[1] = "list"
+            entry[2] = [value]
+            entry[3] = None
             return 1
         items = entry[2]  # type: ignore[assignment]
         if prepend:
